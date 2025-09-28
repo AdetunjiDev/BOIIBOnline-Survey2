@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOIIB Online Survey</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to handle the green accent background and font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* Light background */
+        }
+        
+        /* Dark Forest Green Background for the main accent area */
+        .green-accent-bg {
+            background-color: #004822;
+        }
+
+        /* Golden Tan Button Style (Primary) */
+        .btn-primary {
+            background-color: #cfa767;
+            color: #004822;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #b0965e; /* Slightly darker gold on hover */
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        
+        /* LLM Generate Button Style (Not used in the final step anymore, but kept for context if needed later) */
+        .btn-gemini {
+            background-color: #004822;
+            color: white;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-gemini:hover {
+            background-color: #003017;
+        }
+        
+        .btn-gemini:active {
+            transform: scale(0.98);
+        }
+        
+
+        /* Input focus style using the green color */
+        input:focus {
+            border-color: #004822 !important;
+            box-shadow: 0 0 0 3px rgba(0, 72, 34, 0.2) !important;
+        }
+
+        /* Hidden class for steps */
+        .hidden {
+            display: none;
+        }
+
+        /* Ensure the message box is hidden initially and slides out when shown */
+        #custom-message-box {
+            top: -100px; /* Start off-screen */
+            opacity: 0;
+            transition: all 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="survey-container" class="max-w-4xl w-full flex rounded-2xl shadow-2xl overflow-hidden bg-white">
+        
+        <!-- Left Accent Panel (Mimicking the geometric style from the reference image) -->
+        <!-- This panel is hidden on mobile screens (md:block) to maximize content space -->
+        <div class="green-accent-bg hidden md:block md:w-1/3 p-8 relative flex flex-col justify-center items-center">
+             <!-- Abstract Shape 1 (Golden Tan) -->
+            <div class="absolute top-8 left-8 w-16 h-16 bg-[#cfa767] rounded-tl-3xl opacity-30 transform rotate-45"></div>
+            <!-- Abstract Shape 2 (Lighter Green) -->
+            <div class="absolute bottom-8 right-8 w-12 h-12 bg-green-200 rounded-br-2xl opacity-50 transform -rotate-30"></div>
+            <h2 class="text-3xl font-bold text-white text-center mt-12">Welcome!</h2>
+            <p class="text-white text-opacity-80 text-center mt-2">Help us find the best coverage for you.</p>
+        </div>
+
+        <!-- Right Content Panel -->
+        <div class="w-full md:w-2/3 p-6 sm:p-10">
+
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#004822] mb-6 border-b-2 border-gray-100 pb-2">
+                BOIIBOnline Survey
+            </h1>
+
+            <!-- Step 1: Main Question -->
+            <div id="step1" class="survey-step">
+                <!-- Removed large introductory text for cleaner flow, now using a footer -->
+                <h2 class="text-2xl font-bold text-[#004822] mb-6">
+                    Do you currently have vehicle insurance for your car?
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- Option 1: Yes - I have insurance -->
+                    <button onclick="handleChoice('has_insurance')" class="w-full text-left p-4 rounded-xl border border-gray-200 hover:border-[#cfa767] bg-white shadow-sm transition duration-150 ease-in-out font-medium text-lg text-gray-700">
+                        1. Yes - I have insurance <span class="text-gray-400 text-sm">(Next: Provide vehicle number)</span>
+                    </button>
+
+                    <!-- Option 2: No. I don't have insurance -->
+                    <button onclick="handleChoice('needs_insurance')" class="w-full text-left p-4 rounded-xl border border-gray-200 hover:border-[#cfa767] bg-white shadow-sm transition duration-150 ease-in-out font-medium text-lg text-gray-700">
+                        2. No. I don't have insurance <span class="text-gray-400 text-sm">(Next: Provide registration)</span>
+                    </button>
+
+                    <!-- Option 3: No. I don't have a vehicle -->
+                    <button onclick="handleChoice('no_vehicle')" class="w-full text-left p-4 rounded-xl border border-gray-200 hover:border-[#cfa767] bg-white shadow-sm transition duration-150 ease-in-out font-medium text-lg text-gray-700">
+                        3. No. I don't have a vehicle <span class="text-gray-400 text-sm">(Next: Refer a friend)</span>
+                    </button>
+                </div>
+                
+                <!-- Footer for Step 1 -->
+                <div class="text-xs text-center text-gray-400 mt-6 pt-3 border-t border-gray-100">
+                    We appreciate you taking the time to check out BOIIBOnline.
+                </div>
+            </div>
+
+            <!-- Step 2A: Has Insurance -->
+            <div id="step2a" class="survey-step hidden">
+                <h2 class="text-2xl font-bold text-[#004822] mb-6">
+                    Great! Let's complete the process.
+                </h2>
+                <p class="text-xl text-gray-700 mb-8">
+                    Please provide us your **vehicle Number** so we can verify your details.
+                </p>
+                
+                <input type="text" id="vehicle-number" placeholder="Enter vehicle number (e.g., AB12 CDE)" class="w-full p-3 border-2 border-gray-300 rounded-lg mb-6 outline-none focus:border-[#004822]">
+                
+                <!-- Navigation Buttons for Step 2A -->
+                <div class="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3 mt-8">
+                    <button onclick="goBack('step1')" class="p-3 rounded-lg text-lg font-bold shadow-md bg-gray-200 text-gray-700 hover:bg-gray-300 w-full sm:w-1/3">
+                        ← Back
+                    </button>
+                    <button onclick="submitForm('has_insurance_form')" class="btn-primary p-3 rounded-lg text-lg font-bold shadow-md w-full sm:w-2/3">
+                        Submit Details & Next →
+                    </button>
+                </div>
+                <button onclick="goBack('step1')" class="mt-4 w-full text-sm text-gray-500 hover:text-red-600">
+                    Cancel Survey
+                </button>
+
+                <!-- Footer for Step 2A -->
+                <div class="text-xs text-center text-gray-400 mt-6 pt-3 border-t border-gray-100">
+                    We appreciate you taking the time to check out BOIIBOnline.
+                </div>
+            </div>
+
+            <!-- Step 2B: Needs Insurance -->
+            <div id="step2b" class="survey-step hidden">
+                <h2 class="text-2xl font-bold text-[#004822] mb-6">
+                    We can help you get covered!
+                </h2>
+                <p class="text-xl text-gray-700 mb-8">
+                    Would you mind giving us your **vehicle registration** so we can make it easy for you to get cover?
+                </p>
+
+                <input type="text" id="vehicle-registration" placeholder="Enter vehicle registration (e.g., XYZ 789)" class="w-full p-3 border-2 border-gray-300 rounded-lg mb-6 outline-none focus:border-[#004822]">
+                
+                <!-- Navigation Buttons for Step 2B -->
+                <div class="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3 mt-8">
+                    <button onclick="goBack('step1')" class="p-3 rounded-lg text-lg font-bold shadow-md bg-gray-200 text-gray-700 hover:bg-gray-300 w-full sm:w-1/3">
+                        ← Back
+                    </button>
+                    <button onclick="submitForm('needs_insurance_form')" class="btn-primary p-3 rounded-lg text-lg font-bold shadow-md w-full sm:w-2/3">
+                        Get My Quote & Next →
+                    </button>
+                </div>
+                <button onclick="goBack('step1')" class="mt-4 w-full text-sm text-gray-500 hover:text-red-600">
+                    Cancel Survey
+                </button>
+                
+                <!-- Footer for Step 2B -->
+                <div class="text-xs text-center text-gray-400 mt-6 pt-3 border-t border-gray-100">
+                    We appreciate you taking the time to check out BOIIBOnline.
+                </div>
+            </div>
+
+            <!-- Step 3: Referral Prompt with Form Inputs -->
+            <div id="step3_referral" class="survey-step hidden">
+                <h2 class="text-2xl font-bold text-[#004822] mb-6">
+                    Refer a Friend to BOIIBOnline!
+                </h2>
+                <div class="text-center py-8 px-6 bg-green-50 rounded-xl border-2 border-[#cfa767] shadow-inner">
+                    <svg class="w-16 h-16 mx-auto text-[#004822] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354v15.292m0 0l-6.5-6.5m6.5 6.5l6.5-6.5"></path></svg>
+                    <p class="text-xl font-semibold text-gray-700 mb-4">
+                        We appreciate your support! Please provide your friend's details below.
+                    </p>
+                    <p class="text-base text-gray-600 mb-8">
+                        We'll reach out to them with a special introductory offer for BOIIBOnline coverage.
+                    </p>
+
+                    <!-- Referral Form Inputs -->
+                    <div class="space-y-4 text-left mb-8">
+                        <input type="text" id="friend-name" placeholder="Friend's Full Name" class="w-full p-3 border-2 border-gray-300 rounded-lg outline-none focus:border-[#004822]">
+                        <input type="text" id="friend-contact" placeholder="Friend's Email or Phone Number" class="w-full p-3 border-2 border-gray-300 rounded-lg outline-none focus:border-[#004822]">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4">
+                        <button onclick="submitReferral()" class="btn-primary p-3 rounded-lg text-lg font-bold shadow-md w-full sm:w-auto">
+                            Submit Referral
+                        </button>
+                        <button onclick="showStep('step_final_thank_you')" class="p-3 rounded-lg text-lg font-bold shadow-md bg-gray-200 text-gray-700 hover:bg-gray-300 w-full sm:w-auto">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Footer for Step 3 -->
+                <div class="text-xs text-center text-gray-400 mt-6 pt-3 border-t border-gray-100">
+                    We appreciate you taking the time to check out BOIIBOnline.
+                </div>
+            </div>
+
+
+            <!-- Step Final: Thank You Screen (Referral flow closing) -->
+            <div id="step_final_thank_you" class="survey-step hidden">
+                <div class="text-center py-12 px-6 bg-green-50 rounded-lg border-2 border-[#004822] shadow-inner">
+                    <svg class="w-16 h-16 mx-auto text-[#004822]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <h2 class="text-3xl font-bold text-[#004822] mt-4">
+                        Thanks for visiting!
+                    </h2>
+                    <p class="text-xl text-gray-700 mt-2">
+                        We appreciate you taking the time to check out BOIIBOnline.
+                    </p>
+                    <button onclick="goBack('step1')" class="mt-8 w-full sm:w-auto p-3 rounded-lg text-lg font-bold shadow-md bg-gray-200 text-gray-700 hover:bg-gray-300">
+                        Start New Survey
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Submission Confirmation (Insurance flow closing) -->
+            <div id="step4" class="survey-step hidden">
+                <div class="text-center py-8 px-6 bg-green-50 rounded-lg border-2 border-[#cfa767] shadow-inner">
+                    <!-- Added IDs for easy content update -->
+                    <h2 id="step4-title" class="text-3xl font-bold text-[#004822] mb-4">
+                        Submission Complete! 
+                    </h2>
+                    <p id="step4-message" class="text-lg text-gray-700 mb-6">
+                        Your details have been successfully recorded.
+                    </p>
+
+                    <div id="submission-data-display" class="bg-white p-4 rounded-lg border border-gray-200 text-left text-base mb-6 space-y-2">
+                        <!-- Data will be inserted here by showStep4() -->
+                    </div>
+                    
+                    <!-- Back to Edit Details Button -->
+                    <button onclick="goBackToSubmission()" class="w-full p-3 rounded-lg text-lg font-bold shadow-md bg-gray-200 text-gray-700 hover:bg-gray-300 transition duration-150 mb-4">
+                        ← Back to Edit Details
+                    </button>
+
+                    <!-- REMOVED: Feature 1: Copy Details for Email -->
+                    <!-- REMOVED: Feature 2: Generate Marketing Copy -->
+
+                    <button onclick="goBack('step1')" class="mt-2 w-full text-sm text-gray-500 hover:text-red-600">
+                        Start New Survey (Cancel)
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Gemini API Configuration ---
+        const API_KEY = ""; // Provided by the environment
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=" + API_KEY;
+        const MAX_RETRIES = 5;
+        const INITIAL_DELAY = 1000;
+        
+        // GLOBAL VARIABLES for state management
+        let latestSubmission = null; // Holds the latest lead data
+        let lastSubmissionStep = null; // Tracks which step (2a/2b) led to step 4
+        let isGenerating = false; // Prevents multiple API calls
+        let generatedMarketingCopyText = ''; // Stores the last generated copy
+
+        /**
+         * Utility for exponential backoff during API calls.
+         */
+        async function fetchWithBackoff(url, options, retries = MAX_RETRIES) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 && i < retries - 1) {
+                        const delay = INITIAL_DELAY * (2 ** i) + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue; // Retry
+                    }
+                    if (!response.ok) {
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+                    return response.json();
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const delay = INITIAL_DELAY * (2 ** i) + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+        
+        /**
+         * The function for generating marketing copy is no longer needed
+         * but is kept here in case you re-add the button later.
+         */
+        async function callGeminiAPI(userQuery, systemPrompt) {
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            try {
+                const result = await fetchWithBackoff(API_URL, options);
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                return text || "Error: Could not generate content.";
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                return "Error: Could not connect to the AI service. Try again later.";
+            }
+        }
+
+
+        /**
+         * Simple function to manage visibility of survey steps.
+         * @param {string} stepId - The ID of the step to show (e.g., 'step1', 'step2a').
+         */
+        function showStep(stepId) {
+            const steps = document.querySelectorAll('.survey-step');
+            steps.forEach(step => step.classList.add('hidden'));
+            
+            const targetStep = document.getElementById(stepId);
+            if (targetStep) {
+                targetStep.classList.remove('hidden');
+                // Scroll to the top of the container for a clean transition
+                document.getElementById('survey-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        /**
+         * Navigates back to a specific step, clearing data if returning to step 1.
+         * @param {string} targetStepId - The ID of the step to return to.
+         */
+        function goBack(targetStepId) {
+            showStep(targetStepId);
+            // Clear inputs and submission data if going back to the start
+            if (targetStepId === 'step1') {
+                document.getElementById('vehicle-number').value = '';
+                document.getElementById('vehicle-registration').value = '';
+                // Clear referral inputs too
+                if (document.getElementById('friend-name')) document.getElementById('friend-name').value = '';
+                if (document.getElementById('friend-contact')) document.getElementById('friend-contact').value = '';
+                
+                latestSubmission = null;
+                lastSubmissionStep = null;
+                generatedMarketingCopyText = ''; // Clear generated copy
+            }
+        }
+
+        /**
+         * Navigates back from confirmation (Step 4) to the step that was submitted (2A or 2B).
+         */
+        function goBackToSubmission() {
+            if (lastSubmissionStep) {
+                showStep(lastSubmissionStep);
+            } else {
+                // Fallback
+                goBack('step1');
+            }
+        }
+
+
+        /**
+         * Handles the initial choice from Step 1 and navigates to the next screen.
+         * @param {string} choice - The user's choice ('has_insurance', 'needs_insurance', 'no_vehicle').
+         */
+        function handleChoice(choice) {
+            console.log("User selected:", choice);
+
+            switch (choice) {
+                case 'has_insurance':
+                    showStep('step2a');
+                    break;
+                case 'needs_insurance':
+                    showStep('step2b');
+                    break;
+                case 'no_vehicle':
+                    // Flow to the referral prompt
+                    showStep('step3_referral');
+                    break;
+                default:
+                    showStep('step1');
+            }
+        }
+
+        /**
+         * Submits the referral form data and transitions to the final thank you screen.
+         */
+        function submitReferral() {
+            const friendName = document.getElementById('friend-name').value.trim();
+            const friendContact = document.getElementById('friend-contact').value.trim();
+
+            if (!friendName || !friendContact) {
+                alertMessage('Please provide both the friend\'s name and their contact information (email or phone).', 'error');
+                return;
+            }
+
+            // In a real application, this is where you would send the data to a backend server.
+            const referralData = {
+                friendName: friendName,
+                friendContact: friendContact,
+                referredBy: 'Survey User (No Vehicle)',
+                timestamp: new Date().toISOString()
+            };
+            
+            console.log("Referral Submitted:", referralData);
+            
+            // Clear inputs for next time
+            document.getElementById('friend-name').value = '';
+            document.getElementById('friend-contact').value = '';
+
+            // Show confirmation message and transition to the final step
+            alertMessage(`Thanks, ${friendName} has been referred! We will reach out soon.`, 'success');
+            showStep('step_final_thank_you');
+        }
+
+
+        /**
+         * Simulates form submission, stores data, and proceeds to the confirmation step (Step 4).
+         * @param {string} formType - The type of form being submitted.
+         */
+        function submitForm(formType) {
+            let data = {
+                timestamp: new Date().toISOString()
+            };
+            
+            if (formType === 'has_insurance_form') {
+                const vehicleNumber = document.getElementById('vehicle-number').value.trim();
+                
+                if (!vehicleNumber) {
+                    alertMessage('Please enter your vehicle number to proceed.');
+                    return;
+                }
+                
+                data.intent = 'Verify existing insurance';
+                data.vehicleIdentifier = vehicleNumber;
+                lastSubmissionStep = 'step2a'; // <--- Set tracking variable
+            } else if (formType === 'needs_insurance_form') {
+                const vehicleRegistration = document.getElementById('vehicle-registration').value.trim();
+                
+                if (!vehicleRegistration) {
+                    alertMessage('Please enter your vehicle registration to proceed.');
+                    return;
+                }
+                
+                data.intent = 'Request new quote';
+                data.vehicleIdentifier = vehicleRegistration;
+                lastSubmissionStep = 'step2b'; // <--- Set tracking variable
+            }
+
+            console.log("Form Submitted:", data);
+            
+            // Store the data globally and move to the confirmation step
+            latestSubmission = data;
+            showStep4();
+        }
+
+        /**
+         * Dynamically populates Step 4 with the submitted data and navigates there.
+         */
+        function showStep4() {
+            if (!latestSubmission) {
+                console.error("No submission data found.");
+                showStep('step1'); // Fallback
+                return;
+            }
+
+            const displayEl = document.getElementById('submission-data-display');
+            const identifierType = latestSubmission.intent === 'Verify existing insurance' ? 'Vehicle Number' : 'Vehicle Registration';
+            const identifier = latestSubmission.vehicleIdentifier; // Get identifier
+
+            // Update the main title and message based on the request (using identifier instead of name)
+            document.getElementById('step4-title').textContent = "Congratulations!";
+            document.getElementById('step4-message').textContent = `You have successfully submitted your details for vehicle ${identifier}. We'll be in touch soon!`;
+            
+            // Clear previous content and set new data for the detailed box
+            displayEl.innerHTML = `
+                <p class="text-left"><span class="font-semibold text-[#004822]">Intent:</span> ${latestSubmission.intent}</p>
+                <p class="text-left"><span class="font-semibold text-[#004822]">${identifierType}:</span> ${latestSubmission.vehicleIdentifier}</p>
+            `;
+            
+            // Reset state for a new confirmation view
+            // No button to disable anymore
+            generatedMarketingCopyText = ''; // Clear last generated copy
+
+            showStep('step4');
+        }
+
+        /**
+         * The marketing copy function is no longer called/needed since the button was removed.
+         */
+        async function generateMarketingCopy() {
+            console.warn("Functionality disabled: Marketing copy generation button was removed by user request.");
+            alertMessage("Feature temporarily unavailable.", 'error');
+        }
+
+
+        /**
+         * The copy to email function is no longer called/needed since the button was removed.
+         */
+        function copyToEmail() {
+            console.warn("Functionality disabled: Copy to Email button was removed by user request.");
+            alertMessage("Feature temporarily unavailable.", 'error');
+        }
+
+        /**
+         * Custom message box function to avoid using window.alert().
+         * Displays a temporary message above the main card.
+         */
+        function alertMessage(message, type = 'error') {
+            let msgBox = document.getElementById('custom-message-box');
+            if (!msgBox) {
+                msgBox = document.createElement('div');
+                msgBox.id = 'custom-message-box';
+                msgBox.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 p-4 rounded-lg shadow-xl z-50 text-center transition-all duration-300 ease-out';
+                document.body.appendChild(msgBox);
+            }
+
+            msgBox.textContent = message;
+            
+            // Set styles based on message type
+            let baseClasses = 'fixed top-4 left-1/2 transform -translate-x-1/2 p-4 rounded-lg shadow-xl z-50 text-center transition-all duration-300 ease-out';
+            if (type === 'success') {
+                 msgBox.className = baseClasses + ' bg-[#cfa767] text-[#004822]';
+            } else {
+                 msgBox.className = baseClasses + ' bg-red-100 text-red-700 border border-red-300';
+            }
+            
+            // Show the message
+            msgBox.style.opacity = 1;
+            msgBox.style.transform = 'translate(-50%, 0)';
+
+            // Hide after 4 seconds
+            setTimeout(() => {
+                msgBox.style.opacity = 0;
+                msgBox.style.transform = 'translate(-50%, -100%)';
+            }, 4000);
+        }
+
+
+        // Initialize by showing the first step
+        window.onload = () => {
+            showStep('step1');
+        };
+    </script>
+</body>
+</html>
